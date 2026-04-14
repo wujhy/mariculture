@@ -1,0 +1,106 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <view class="section-title">
+      <text>现场巡检填报</text>
+      <text>支持弱网补录</text>
+    </view>
+    <view class="form-grid">
+      <view class="field">
+        <text>巡检人</text>
+        <input value="{{form.inspector}}" data-field="inspector" bindinput="onInput" />
+      </view>
+      <view class="field">
+        <text>网箱编号</text>
+        <input value="{{form.cageCode}}" data-field="cageCode" bindinput="onInput" />
+      </view>
+      <view class="field">
+        <text>水温</text>
+        <input value="{{form.waterTemperature}}" data-field="waterTemperature" bindinput="onInput" placeholder="例如 21.4" />
+      </view>
+      <view class="field">
+        <text>溶解氧</text>
+        <input value="{{form.dissolvedOxygen}}" data-field="dissolvedOxygen" bindinput="onInput" placeholder="例如 4.8" />
+      </view>
+      <view class="field">
+        <text>pH</text>
+        <input value="{{form.ph}}" data-field="ph" bindinput="onInput" placeholder="例如 7.9" />
+      </view>
+      <view class="field">
+        <text>盐度</text>
+        <input value="{{form.salinity}}" data-field="salinity" bindinput="onInput" placeholder="例如 28.1" />
+      </view>
+      <view class="field">
+        <text>备注</text>
+        <textarea value="{{form.remark}}" data-field="remark" bindinput="onInput" auto-height />
+      </view>
+      <view class="action-row">
+        <button class="primary-button half-button" loading="{{submitting}}" bindtap="submit">提交巡检</button>
+        <button class="secondary-button half-button" loading="{{waterQualitySubmitting}}" bindtap="submitWaterQuality">提交水质</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel-card" style="margin-top: 24rpx;">
+    <view class="section-title">
+      <text>待同步记录</text>
+      <text>{{pendingQueue.length}} 条</text>
+    </view>
+    <view wx:if="{{pendingQueue.length}}" class="task-list">
+      <view class="task-item" wx:for="{{pendingQueue}}" wx:key="pendingId">
+        <view class="task-title">{{item.cageCode}} · {{item.inspector}}</view>
+        <view class="task-meta">{{item.inspectedOn}} · {{item.waterTemperature}}℃ · 溶氧 {{item.dissolvedOxygen}}</view>
+      </view>
+      <button class="secondary-button" loading="{{syncing}}" bindtap="syncPending">同步待提交巡检</button>
+    </view>
+    <view wx:else class="empty-state">当前没有待同步记录</view>
+  </view>
+
+  <view class="panel-card" style="margin-top: 24rpx;">
+    <view class="section-title">
+      <text>待同步水质</text>
+      <text>{{waterQualityPendingQueue.length}} 条</text>
+    </view>
+    <view wx:if="{{waterQualityPendingQueue.length}}" class="task-list">
+      <view class="task-item" wx:for="{{waterQualityPendingQueue}}" wx:key="pendingId">
+        <view class="task-title">{{item.cageCode}} · {{item.inspector}}</view>
+        <view class="task-meta">{{item.recordedOn}} · pH {{item.ph}} · 盐度 {{item.salinity}}</view>
+        <view class="task-meta">水温 {{item.waterTemperature}}℃ · 溶氧 {{item.dissolvedOxygen}}</view>
+      </view>
+      <button class="secondary-button" loading="{{waterQualitySyncing}}" bindtap="syncWaterQualityPending">同步待提交水质</button>
+    </view>
+    <view wx:else class="empty-state">当前没有待同步水质</view>
+  </view>
+
+  <view class="panel-card" style="margin-top: 24rpx;">
+    <view class="section-title">
+      <text>最近巡检</text>
+      <text wx:if="{{loading}}">加载中</text>
+      <text wx:else>{{history.length}} 条</text>
+    </view>
+    <view wx:if="{{history.length}}" class="task-list">
+      <view class="task-item" wx:for="{{history}}" wx:key="recordKey">
+        <view class="task-title">{{item.cageCode}} · {{item.inspector}}</view>
+        <view class="task-meta">{{item.inspectedOn}} · {{item.waterTemperature}}℃ · 溶氧 {{item.dissolvedOxygen}}</view>
+        <view class="task-meta" wx:if="{{item.remark}}">{{item.remark}}</view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">暂无巡检历史</view>
+  </view>
+
+  <view class="panel-card" style="margin-top: 24rpx;">
+    <view class="section-title">
+      <text>最近水质</text>
+      <text wx:if="{{loading}}">加载中</text>
+      <text wx:else>{{waterQualityHistory.length}} 条</text>
+    </view>
+    <view wx:if="{{waterQualityHistory.length}}" class="task-list">
+      <view class="task-item" wx:for="{{waterQualityHistory}}" wx:key="recordKey">
+        <view class="task-title">{{item.cageCode}} · {{item.recordCode}}</view>
+        <view class="task-meta">{{item.recordedOn}} · {{item.inspector}} · {{item.riskLevel}}</view>
+        <view class="task-meta">水温 {{item.waterTemperature}}℃ · 溶氧 {{item.dissolvedOxygen}} · pH {{item.ph}} · 盐度 {{item.salinity}}</view>
+        <view class="task-meta" wx:if="{{item.remark}}">{{item.remark}}</view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">暂无水质历史</view>
+  </view>
+</view>

@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: mariculture-backend
+  profiles:
+    active: sqlite
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=256,expireAfterWrite=10m
+  flyway:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+  auth:
+    issuer: mariculture-backend
+    token-secret: mariculture-demo-secret-2026
+    token-ttl: 8h
+    users:
+      - username: admin
+        password: Admin@123
+        display-name: 管理员-陈峰
+        role: ADMIN
+      - username: dispatcher
+        password: Dispatch@123
+        display-name: 调度长-林岚
+        role: DISPATCHER
+      - username: inspector
+        password: Inspect@123
+        display-name: 巡检员-周宁
+        role: INSPECTOR

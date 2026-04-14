@@ -1,0 +1,52 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <view class="section-title">
+      <text>任务流转</text>
+      <text>{{loading ? '刷新中' : '移动端直连状态'}}</text>
+    </view>
+    <view class="filter-row">
+      <view class="chip {{filter === 'all' ? 'chip-active' : ''}}" data-filter="all" bindtap="setFilter">全部</view>
+      <view class="chip {{filter === '待处理' ? 'chip-active' : ''}}" data-filter="待处理" bindtap="setFilter">待处理</view>
+      <view class="chip {{filter === '处理中' ? 'chip-active' : ''}}" data-filter="处理中" bindtap="setFilter">处理中</view>
+    </view>
+  </view>
+
+  <view class="panel-card" style="margin-top: 24rpx;">
+    <view wx:if="{{filteredTasks.length}}" class="task-list">
+      <view wx:for="{{filteredTasks}}" wx:key="taskCode" class="task-item">
+        <view class="item-head">
+          <view>
+            <view class="task-title">{{item.title}}</view>
+            <view class="task-meta">{{item.taskCode}} · {{item.area}} · {{item.deadline}}</view>
+          </view>
+          <text class="status-tag {{item.status === '待处理' ? 'status-task-todo' : (item.status === '处理中' ? 'status-task-processing' : 'status-task-done')}}">{{item.status}}</text>
+        </view>
+        <view class="action-row">
+          <button
+            wx:if="{{item.status === '待处理'}}"
+            class="mini-action"
+            size="mini"
+            data-code="{{item.taskCode}}"
+            data-status="处理中"
+            disabled="{{actionKey !== ''}}"
+            bindtap="updateStatus"
+          >
+            开始处理
+          </button>
+          <button
+            wx:if="{{item.status !== '已完成'}}"
+            class="mini-action mini-action-muted"
+            size="mini"
+            data-code="{{item.taskCode}}"
+            data-status="已完成"
+            disabled="{{actionKey !== ''}}"
+            bindtap="updateStatus"
+          >
+            标记完成
+          </button>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">{{tasks.length ? '当前筛选条件下没有任务' : '当前没有任务数据'}}</view>
+  </view>
+</view>

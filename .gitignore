@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.idea/
+.vscode/
+
+backend/target/
+backend/data/
+backend/src/main/resources/static/admin/
+
+web/node_modules/
+web/.vite/
+
+miniprogram/miniprogram_npm/
+miniprogram/dist/

@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/dashboard/index",
+    "pages/alerts/index",
+    "pages/tasks/index",
+    "pages/inspection/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "海水网箱养殖",
+    "navigationBarBackgroundColor": "#113845",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f3f7f7",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

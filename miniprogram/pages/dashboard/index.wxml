@@ -1,0 +1,189 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <view class="section-title">
+      <text>今日巡检总览</text>
+      <text>{{loading ? '同步中' : (loadError ? '同步异常' : '已联动')}}</text>
+    </view>
+    <view class="stat-grid">
+      <view class="stat-item">
+        <text>活跃网箱</text>
+        <text>{{summary.activeCages}}</text>
+      </view>
+      <view class="stat-item">
+        <text>待处理告警</text>
+        <text>{{summary.pendingAlerts}}</text>
+      </view>
+      <view class="stat-item">
+        <text>存活率</text>
+        <text>{{summary.survivalRate}}%</text>
+      </view>
+      <view class="stat-item">
+        <text>今日待办</text>
+        <text>{{summary.dueTasks}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loadError}}" class="panel-card error-card" style="margin-top: 24rpx;">
+    <view class="section-title">
+      <text>首页同步异常</text>
+      <text>请检查后端连接</text>
+    </view>
+    <view class="error-message">{{loadError}}</view>
+    <button class="mini-action" size="mini" bindtap="retryLoadData" disabled="{{loading}}">
+      {{loading ? '重试中' : '重新同步'}}
+    </button>
+  </view>
+
+  <view class="panel-card" style="margin-top: 24rpx;">
+    <view class="section-title">
+      <text>巡检任务</text>
+      <text bindtap="goTasks">去流转</text>
+    </view>
+    <view wx:if="{{tasks.length}}" class="task-list">
+      <view class="task-item" wx:for="{{tasks}}" wx:key="taskCode">
+        <view class="item-head">
+          <view>
+            <view class="task-title">{{item.title}}</view>
+            <view class="task-meta">{{item.area}} · {{item.deadline}}</view>
+          </view>
+          <text class="status-tag {{item.status === '待处理' ? 'status-task-todo' : (item.status === '处理中' ? 'status-task-processing' : 'status-task-done')}}">{{item.status}}</text>
+        </view>
+        <view class="action-row">
+          <button
+            wx:if="{{item.status === '待处理'}}"
+            class="mini-action"
+            size="mini"
+            data-code="{{item.taskCode}}"
+            data-status="处理中"
+            disabled="{{actionKey !== ''}}"
+            bindtap="handleTaskAction"
+          >
+            开始处理
+          </button>
+          <button
+            wx:if="{{item.status !== '已完成'}}"
+            class="mini-action mini-action-muted"
+            size="mini"
+            data-code="{{item.taskCode}}"
+            data-status="已完成"
+            disabled="{{actionKey !== ''}}"
+            bindtap="handleTaskAction"
+          >
+            标记完成
+          </button>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">当前没有可执行任务，稍后下拉刷新或进入任务页查看。</view>
+    <view class="section-link" bindtap="goInspection">需要补录巡检记录，去填报</view>
+  </view>
+
+  <view class="panel-card" style="margin-top: 24rpx;">
+    <view class="section-title">
+      <text>告警中心</text>
+      <text bindtap="goAlerts">去处置</text>
+    </view>
+    <view wx:if="{{alerts.length}}" class="alert-list">
+      <view class="alert-item" wx:for="{{alerts}}" wx:key="alertCode">
+        <view class="item-head">
+          <view>
+            <view class="alert-title">{{item.title}}</view>
+            <view class="alert-meta">{{item.priority}} · {{item.happenedAt}}</view>
+          </view>
+          <text class="status-tag {{item.status === '未处理' ? 'status-alert-open' : (item.status === '处理中' ? 'status-alert-processing' : 'status-alert-done')}}">{{item.status}}</text>
+        </view>
+        <view class="action-row">
+          <button
+            wx:if="{{item.status !== '处理中'}}"
+            class="mini-action"
+            size="mini"
+            data-code="{{item.alertCode}}"
+            data-status="处理中"
+            disabled="{{actionKey !== ''}}"
+            bindtap="handleAlertAction"
+          >
+            转处理中
+          </button>
+          <button
+            wx:if="{{item.status !== '已处理'}}"
+            class="mini-action mini-action-muted"
+            size="mini"
+            data-code="{{item.alertCode}}"
+            data-status="已处理"
+            disabled="{{actionKey !== ''}}"
+            bindtap="handleAlertAction"
+          >
+            标记已处理
+          </button>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">当前没有待展示的告警记录。</view>
+  </view>
+
+  <view class="panel-card" style="margin-top: 24rpx;">
+    <view class="section-title">
+      <text>网箱处置</text>
+      <text>{{cages.length}} 个</text>
+    </view>
+    <view wx:if="{{cages.length}}" class="task-list">
+      <view class="task-item" wx:for="{{cages}}" wx:key="cageCode">
+        <view class="item-head">
+          <view>
+            <view class="task-title">{{item.cageCode}} · {{item.speciesName}}</view>
+            <view class="task-meta">{{item.operationState}}</view>
+          </view>
+          <text class="status-tag {{item.status === '正常' ? 'status-cage-normal' : (item.status === '维护' ? 'status-cage-maintenance' : 'status-cage-warning')}}">{{item.status}}</text>
+        </view>
+        <view class="action-row">
+          <button
+            wx:if="{{item.status !== '维护'}}"
+            class="mini-action"
+            size="mini"
+            data-code="{{item.cageCode}}"
+            data-status="维护"
+            data-operation-state="设备保养"
+            disabled="{{actionKey !== ''}}"
+            bindtap="handleCageAction"
+          >
+            转维护
+          </button>
+          <button
+            wx:if="{{item.status !== '正常'}}"
+            class="mini-action mini-action-muted"
+            size="mini"
+            data-code="{{item.cageCode}}"
+            data-status="正常"
+            data-operation-state="复检完成"
+            disabled="{{actionKey !== ''}}"
+            bindtap="handleCageAction"
+          >
+            恢复正常
+          </button>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">当前没有需要处置的网箱状态。</view>
+  </view>
+
+  <view class="panel-card" style="margin-top: 24rpx;">
+    <view class="section-title">
+      <text>最近操作</text>
+      <text>最近 8 条</text>
+    </view>
+    <view wx:if="{{recentActions.length}}" class="receipt-list">
+      <view class="receipt-item" wx:for="{{recentActions}}" wx:key="id">
+        <view class="item-head">
+          <view>
+            <view class="task-title">{{item.type}} · {{item.title}}</view>
+            <view class="task-meta">{{item.detail}}</view>
+          </view>
+          <text class="status-tag {{item.result === 'success' ? 'status-task-done' : 'status-alert-open'}}">{{item.result === 'success' ? '成功' : '失败'}}</text>
+        </view>
+        <view class="receipt-time">{{item.happenedAt}}</view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">暂无本地操作回执，执行状态更新后会显示在这里。</view>
+  </view>
+</view>
